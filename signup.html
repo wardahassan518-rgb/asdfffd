@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy"
+  content="default-src 'self';
+           script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://accounts.google.com/gsi/client;
+           style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com;
+           font-src https://fonts.gstatic.com;
+           connect-src 'self' https://worldtimeapi.org https://accounts.google.com;
+           img-src 'self' data: blob: https://*.googleusercontent.com;
+           frame-src https://accounts.google.com;
+           object-src 'none';
+           base-uri 'self';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — Digital Exchange MS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--navy);
+    padding: 24px;
+  }
+  .login-box {
+    background: var(--navy-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--gold));
+  }
+  .login-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .login-hex {
+    font-size: 40px;
+    color: var(--blue);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .login-biz-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    display: block;
+  }
+  .login-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .login-sub {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .login-field {
+    margin-bottom: 16px;
+  }
+  .login-field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  /* Error / success messages */
+  .login-error {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #FCA5A5;
+    text-align: center;
+    margin-bottom: 16px;
+    display: none;
+  }
+  /* Google Sign-In divider */
+  .login-divider {
+    text-align: center;
+    margin: 20px 0;
+    color: var(--muted);
+    font-size: 12px;
+    position: relative;
+  }
+  .login-divider::before,
+  .login-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: var(--border);
+  }
+  .login-divider::before { left: 0; }
+  .login-divider::after { right: 0; }
+  #google-signin-btn {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .login-footer-link {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .login-footer-link a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .login-footer-link a:hover {
+    text-decoration: underline;
+  }
+  /* Password strength indicator */
+  .pw-strength {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .pw-strength-bar {
+    height: 3px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background 0.2s ease;
+  }
+  .pw-strength-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-box">
+
+    <!-- Business Logo Area -->
+    <div class="login-logo">
+      <span class="login-hex" id="biz-logo">⬡</span>
+      <span class="login-biz-name" id="biz-name">Digital Exchange MS</span>
+    </div>
+
+    <!-- Signup View -->
+    <div id="signup-view">
+      <div class="login-title">Create Account</div>
+      <div class="login-sub">Set up your account to get started</div>
+
+      <!-- Error Message -->
+      <div class="login-error" id="signup-error"></div>
+
+      <form id="signup-form">
+        <div class="login-field">
+          <label for="fullname-input">Full Name</label>
+          <input type="text" id="fullname-input" class="form-input" placeholder="Your full name" autocomplete="name" required style="width:100%;">
+        </div>
+        <div class="login-field">
+          <label for="email-input">Email</label>
+          <input type="email" id="email-input" class="form-input" placeholder="you@example.com" autocomplete="username" required style="width:100%;">
+        </div>
+        <div class="login-field">
+          <label for="password-input">Password</label>
+          <input type="password" id="password-input" class="form-input" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" style="width:100%;">
+          <div class="pw-strength" id="pw-strength">
+            <div class="pw-strength-bar" data-bar="1"></div>
+            <div class="pw-strength-bar" data-bar="2"></div>
+            <div class="pw-strength-bar" data-bar="3"></div>
+            <div class="pw-strength-bar" data-bar="4"></div>
+          </div>
+          <div class="field-hint" id="pw-strength-label"></div>
+        </div>
+        <div class="login-field">
+          <label for="confirm-password-input">Confirm Password</label>
+          <input type="password" id="confirm-password-input" class="form-input" placeholder="Re-enter password" autocomplete="new-password" required minlength="8" style="width:100%;">
+        </div>
+        <button type="submit" class="btn-primary" id="signup-submit-btn" style="width:100%;">Create Account →</button>
+      </form>
+
+      <!-- Google Sign-Up -->
+      <div class="login-divider">OR</div>
+      <div id="google-signin-btn"></div>
+
+      <div class="login-footer-link">
+        Already have an account? <a href="login.html">Sign in</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+  const GOOGLE_CLIENT_ID = '721042560280-gleempuj0b8ncldeqktdo27elgoei6n9.apps.googleusercontent.com';
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    // If a valid session already exists, skip straight to the dashboard.
+    const user = await Auth.checkSession();
+    if (user) {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    document.getElementById('signup-form').addEventListener('submit', handleSignupSubmit);
+    document.getElementById('password-input').addEventListener('input', updatePasswordStrength);
+
+    initGoogleSignIn();
+  });
+
+  function initGoogleSignIn() {
+    if (typeof google === 'undefined' || !google.accounts) {
+      setTimeout(initGoogleSignIn, 300);
+      return;
+    }
+
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential,
+    });
+
+    google.accounts.id.renderButton(
+      document.getElementById('google-signin-btn'),
+      { theme: 'outline', size: 'large', width: 320, text: 'signup_with' }
+    );
+  }
+
+  async function handleGoogleCredential(response) {
+    setSubmitting(true);
+    const result = await Auth.loginWithGoogle(response.credential);
+    setSubmitting(false);
+
+    if (result.ok) {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    showError('signup-error', result.error);
+  }
+
+  async function handleSignupSubmit(event) {
+    event.preventDefault();
+
+    const fullName = document.getElementById('fullname-input').value.trim();
+    const email = document.getElementById('email-input').value.trim();
+    const password = document.getElementById('password-input').value;
+    const confirmPassword = document.getElementById('confirm-password-input').value;
+
+    if (!fullName || !email || !password || !confirmPassword) {
+      showError('signup-error', 'All fields are required.');
+      return;
+    }
+
+    if (password.length < 8) {
+      showError('signup-error', 'Password must be at least 8 characters.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      showError('signup-error', 'Passwords do not match.');
+      return;
+    }
+
+    setSubmitting(true);
+    const result = await Auth.register(fullName, email, password);
+    setSubmitting(false);
+
+    if (result.ok) {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    showError('signup-error', result.error);
+  }
+
+  function updatePasswordStrength() {
+    const password = document.getElementById('password-input').value;
+    const bars = document.querySelectorAll('.pw-strength-bar');
+    const label = document.getElementById('pw-strength-label');
+
+    let score = 0;
+    if (password.length >= 8) score++;
+    if (password.length >= 12) score++;
+    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+    if (/\d/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
+
+    const colors = ['#EF4444', '#F59E0B', '#3B82F6', '#22C55E'];
+    const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+
+    bars.forEach((bar, i) => {
+      bar.style.background = i < score ? colors[Math.max(score - 1, 0)] : 'var(--border)';
+    });
+
+    label.textContent = password.length > 0 ? labels[Math.max(score - 1, 0)] : '';
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 4000);
+  }
+
+  function setSubmitting(isSubmitting) {
+    const btn = document.getElementById('signup-submit-btn');
+    btn.disabled = isSubmitting;
+    btn.textContent = isSubmitting ? 'Creating account…' : 'Create Account →';
+  }
+</script>
+</body>
+</html>
