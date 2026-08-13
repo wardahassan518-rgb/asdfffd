@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy"
+  content="default-src 'self';
+           script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://accounts.google.com/gsi/client;
+           style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com;
+           font-src https://fonts.gstatic.com;
+           connect-src 'self' https://worldtimeapi.org https://accounts.google.com;
+           img-src 'self' data: blob: https://*.googleusercontent.com;
+           frame-src https://accounts.google.com;
+           object-src 'none';
+           base-uri 'self';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osyntha Ledger — Secure Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+/* =========================================================
+   OSYNTHA LEDGER — SECURE LOGIN
+   Premium institutional fintech, dark graphite + deep green
+   ========================================================= */
+
+:root{
+  /* ---- brand (do not introduce other hues) ---- */
+  --brand:        #115934;
+  --brand-500:    #115934;
+  --brand-400:    #1b7245;
+  --brand-300:    #2c9059;
+  --brand-glow:   rgba(17,89,52,.55);
+
+  /* ---- surfaces ---- */
+  --bg-0:   #05070a;   /* page base */
+  --bg-1:   #090c10;   /* hero / left panel base */
+  --bg-2:   #0c1013;   /* right panel base */
+  --panel:  #0e1316;   /* card surface */
+  --panel-2:#111719;   /* input surface */
+
+  /* ---- borders ---- */
+  --line:        rgba(255,255,255,.075);
+  --line-soft:   rgba(255,255,255,.045);
+  --line-strong: rgba(255,255,255,.14);
+  --line-brand:  rgba(44,144,89,.38);
+
+  /* ---- text ---- */
+  --text-0: #f2f5f3;
+  --text-1: #aab3ae;
+  --text-2: #75817c;
+  --text-3: #4c5652;
+
+  /* ---- radius ---- */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+
+  /* ---- spacing scale ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+
+  /* ---- motion ---- */
+  --ease: cubic-bezier(.22,.8,.28,1);
+  --t-fast: 160ms;
+  --t-med: 260ms;
+  --t-slow: 620ms;
+
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg-0)}
+body{
+  font-family:var(--font-body);
+  color:var(--text-0);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--brand-glow);color:#fff}
+
+a{color:inherit}
+button{font-family:inherit}
+
+:focus{outline:none}
+:focus-visible{
+  outline:2px solid rgba(44,144,89,.65);
+  outline-offset:2px;
+  border-radius:6px;
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------------------------------------------------------
+   Page shell
+   --------------------------------------------------------- */
+
+.os-page{
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:
+    radial-gradient(1100px 600px at 82% -8%, rgba(17,89,52,.10), transparent 60%),
+    radial-gradient(900px 520px at 8% 108%, rgba(17,89,52,.07), transparent 60%),
+    var(--bg-0);
+}
+
+.os-shell{
+  width:min(1360px,100%);
+  height:min(720px,calc(100dvh - 40px));
+  min-height:0;
+  display:grid;
+  grid-template-columns:53% 47%;
+  overflow:hidden;
+  border-radius:var(--r-xl);
+  border:1px solid var(--line);
+  background:#03060a;
+  box-shadow:
+    0 40px 90px -20px rgba(0,0,0,.65),
+    0 0 0 1px rgba(0,0,0,.4),
+    inset 0 1px 0 rgba(255,255,255,.03);
+  opacity:0;
+  transform:translateY(10px) scale(.994);
+  animation:shellIn .78s var(--ease) .06s forwards;
+}
+
+@keyframes shellIn{
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* ---------------------------------------------------------
+   Left — hero artwork
+   --------------------------------------------------------- */
+
+.os-left{
+  position:relative;
+  min-width:0;
+  overflow:hidden;
+  background:
+    radial-gradient(120% 90% at 68% 28%,rgba(44,144,89,.14),transparent 58%),
+    radial-gradient(90% 70% at 12% 100%,rgba(17,89,52,.10),transparent 60%),
+    var(--bg-1);
+}
+
+/* live 3D scene canvas — fades in once the first frame is ready */
+.os-hero-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  opacity:0;
+  transition:opacity 1.4s var(--ease);
+}
+.os-hero-canvas.is-ready{opacity:1}
+
+/* static emblem — visible immediately on paint, and stays as the permanent
+   result if WebGL/three.js is unavailable so the brand presence never disappears */
+.os-emblem-fallback{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:1;
+  transition:opacity 1s var(--ease);
+  pointer-events:none;
+}
+.os-emblem-fallback.is-hidden{opacity:0}
+.os-emblem-fallback::before{
+  content:"";
+  position:absolute;
+  width:340px;height:340px;
+  border-radius:50%;
+  background:radial-gradient(closest-side,rgba(44,144,89,.22),transparent 72%);
+  filter:blur(6px);
+}
+.os-emblem-fallback-glyph{
+  position:relative;
+  font:600 168px/1 var(--font-display);
+  letter-spacing:-.02em;
+  background:linear-gradient(160deg,#eafff1 0%,#8fb9a1 28%,#2c9059 52%,#0d3320 78%,#0a1210 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 18px 46px rgba(0,0,0,.55));
+}
+
+/* cinematic grade: gentle vignette + edge falloff around the 3D scene
+   (the scene is already dark/graded at render time, so this stays light) */
+.os-hero-grade{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(3,6,8,.4) 0%,rgba(3,6,8,0) 22%,rgba(3,6,8,0) 66%,rgba(3,6,8,.68) 100%),
+    linear-gradient(90deg,rgba(3,6,8,.32) 0%,transparent 18%,transparent 84%,rgba(3,6,8,.22) 100%),
+    radial-gradient(120% 90% at 50% 42%,transparent 52%,rgba(2,5,6,.38) 100%);
+}
+
+.os-hero-tone{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(70% 55% at 68% 30%,rgba(44,144,89,.16),transparent 68%);
+  mix-blend-mode:screen;
+  opacity:.85;
+}
+
+.os-hero-grain{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.045;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* brand lockup, top-left */
+.os-brand{
+  position:absolute;
+  top:28px;
+  left:30px;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  opacity:0;
+  animation:fadeUp .7s var(--ease) .5s forwards;
+}
+
+.os-brand-mark{
+  width:36px;
+  height:36px;
+  flex:none;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(5,10,9,.42);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  display:grid;
+  place-items:center;
+  color:#dff5e6;
+  font:600 15px/1 var(--font-display);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+.os-brand-name{
+  margin:0;
+  font:600 12.5px/1 var(--font-display);
+  letter-spacing:.02em;
+  color:#f2f5f3;
+  text-shadow:0 2px 12px rgba(0,0,0,.5);
+}
+
+.os-brand-tag{
+  margin:3px 0 0;
+  font:500 9.5px/1 var(--font-mono);
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:rgba(223,232,227,.6);
+}
+
+/* quiet caption, bottom-left */
+.os-hero-foot{
+  position:absolute;
+  left:30px;
+  right:30px;
+  bottom:26px;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  opacity:0;
+  animation:fadeUp .7s var(--ease) .68s forwards;
+}
+
+.os-hero-foot .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:#5fd68a;
+  box-shadow:0 0 10px rgba(95,214,138,.7);
+  flex:none;
+  animation:dotPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes dotPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.45}
+}
+
+.os-hero-foot p{
+  margin:0;
+  font:500 10.5px/1.3 var(--font-mono);
+  letter-spacing:.05em;
+  color:rgba(223,232,227,.72);
+  text-shadow:0 2px 10px rgba(0,0,0,.55);
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ---------------------------------------------------------
+   Right — login panel
+   --------------------------------------------------------- */
+
+.os-right{
+  position:relative;
+  min-width:0;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:var(--sp-7) var(--sp-7) var(--sp-6);
+  background:
+    radial-gradient(600px 340px at 50% -6%,rgba(17,89,52,.08),transparent 60%),
+    var(--bg-2);
+  scrollbar-width:thin;
+  scrollbar-color:rgba(44,144,89,.28) transparent;
+}
+.os-right::-webkit-scrollbar{width:6px}
+.os-right::-webkit-scrollbar-thumb{background:rgba(44,144,89,.22);border-radius:99px}
+
+.os-topbar{
+  width:100%;
+  max-width:400px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:var(--sp-6);
+  opacity:0;
+  animation:fadeUp .6s var(--ease) .28s forwards;
+}
+
+.os-status{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--text-2);
+  font:500 10px/1 var(--font-mono);
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.os-status .dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--brand-300);
+  box-shadow:0 0 8px rgba(44,144,89,.6);
+}
+
+.os-lang{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:26px;
+  padding:0 9px;
+  border:1px solid var(--line-soft);
+  border-radius:99px;
+  background:transparent;
+  color:var(--text-1);
+  font:500 10px/1 var(--font-body);
+  letter-spacing:.02em;
+  cursor:pointer;
+  transition:border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
+}
+.os-lang:hover{border-color:var(--line-strong);color:var(--text-0);background:rgba(255,255,255,.03)}
+.os-lang svg{width:10px;height:10px;opacity:.6}
+
+/* card */
+.os-card{
+  width:100%;
+  max-width:400px;
+  opacity:0;
+  animation:cardIn .72s var(--ease) .16s forwards;
+}
+
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.os-title{
+  margin:0;
+  text-align:center;
+  font:600 clamp(30px,2.6vw,36px)/1.08 var(--font-display);
+  letter-spacing:-.02em;
+  color:var(--text-0);
+}
+
+.os-subtitle{
+  margin:var(--sp-2) 0 0;
+  text-align:center;
+  color:var(--text-2);
+  font-size:13px;
+  line-height:1.5;
+}
+.os-subtitle strong{color:#bfe3cd;font-weight:600}
+
+/* alert */
+#login-error{
+  display:none;
+  margin-top:var(--sp-5);
+  padding:11px 14px;
+  border-radius:var(--r-sm);
+  border:1px solid rgba(220,110,110,.28);
+  background:rgba(220,110,110,.08);
+  color:#f0b9b9;
+  font-size:12.5px;
+  line-height:1.45;
+}
+
+/* form */
+#login-form{margin-top:var(--sp-6)}
+
+.field{margin-top:var(--sp-5)}
+.field:first-child{margin-top:0}
+
+.field label{
+  display:block;
+  margin-bottom:var(--sp-2);
+  color:var(--text-1);
+  font:600 10.5px/1 var(--font-mono);
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+
+.input-wrap{position:relative}
+
+.input-icon{
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  width:16px;height:16px;
+  color:var(--text-2);
+  pointer-events:none;
+  transition:color var(--t-fast) var(--ease);
+}
+
+.form-input{
+  width:100%;
+  height:48px;
+  padding:0 44px;
+  border:1px solid var(--line);
+  border-radius:var(--r-sm);
+  background:var(--panel-2);
+  color:var(--text-0);
+  font-size:14px;
+  font-family:var(--font-body);
+  outline:none;
+  transition:border-color var(--t-fast) var(--ease),
+             box-shadow var(--t-fast) var(--ease),
+             background var(--t-fast) var(--ease);
+}
+.form-input::placeholder{color:var(--text-3)}
+
+.input-wrap:hover .form-input{border-color:var(--line-strong)}
+.input-wrap:hover .input-icon{color:var(--text-1)}
+
+.form-input:focus{
+  border-color:rgba(44,144,89,.65);
+  background:#131a1c;
+  box-shadow:0 0 0 4px rgba(44,144,89,.12);
+}
+.form-input:focus + .input-icon,
+.input-wrap:has(.form-input:focus) .input-icon{color:var(--brand-300)}
+
+.input-state{
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  width:6px;height:6px;
+  border-radius:50%;
+  opacity:0;
+  transition:opacity var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
+}
+.input-wrap.is-good .input-state{opacity:1;background:#4fbf7d;box-shadow:0 0 8px rgba(79,191,125,.55)}
+.input-wrap.is-bad .input-state{opacity:1;background:#e08585;box-shadow:0 0 8px rgba(224,133,133,.4)}
+
+.field-hint{
+  margin:var(--sp-2) 0 0;
+  min-height:14px;
+  color:var(--text-3);
+  font-size:11px;
+  transition:color var(--t-fast) var(--ease);
+}
+.field-hint.is-good{color:#6fcf94}
+.field-hint.is-bad{color:#e08585}
+
+#password-input{padding-right:64px}
+
+.input-toggle{
+  position:absolute;
+  right:8px;
+  top:50%;
+  transform:translateY(-50%);
+  height:32px;
+  padding:0 10px;
+  display:inline-flex;
+  align-items:center;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--text-2);
+  font:600 10px/1 var(--font-mono);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease);
+}
+.input-toggle:hover{background:rgba(255,255,255,.05);color:var(--text-0)}
+.input-toggle[aria-pressed="true"]{color:var(--brand-300)}
+
+.password-meter{
+  margin-top:var(--sp-2);
+  height:3px;
+  border-radius:99px;
+  background:rgba(255,255,255,.06);
+  overflow:hidden;
+}
+.password-meter span{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#c96a6a,#d1a24a,var(--brand-300));
+  transition:width var(--t-med) var(--ease);
+}
+
+.field-caps{
+  display:none;
+  margin:var(--sp-2) 0 0;
+  color:#d1a24a;
+  font-size:11px;
+}
+.field-caps.on{display:block}
+
+.field-actions{
+  display:flex;
+  justify-content:flex-end;
+  margin-top:var(--sp-3);
+}
+
+.link-quiet{
+  color:var(--text-2);
+  text-decoration:none;
+  font-size:12px;
+  transition:color var(--t-fast) var(--ease);
+}
+.link-quiet:hover{color:#bfe3cd;text-decoration:underline;text-underline-offset:3px}
+
+/* primary CTA */
+.btn-primary{
+  position:relative;
+  width:100%;
+  height:48px;
+  margin-top:var(--sp-5);
+  border:1px solid rgba(60,170,110,.4);
+  border-radius:var(--r-sm);
+  background:linear-gradient(180deg,#1c7a48 0%,var(--brand) 100%);
+  color:#eafff1;
+  font:600 14px/1 var(--font-body);
+  letter-spacing:.01em;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:
+    0 14px 28px -10px rgba(17,89,52,.55),
+    inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform var(--t-fast) var(--ease),
+             filter var(--t-fast) var(--ease),
+             box-shadow var(--t-fast) var(--ease);
+}
+.btn-primary:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.06);
+  box-shadow:0 18px 34px -10px rgba(17,89,52,.65),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:focus-visible{outline-offset:3px}
+.btn-primary:disabled{opacity:.66;cursor:wait;transform:none;filter:none}
+
+/* divider */
+.divider{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:var(--sp-6) 0 var(--sp-5);
+  color:var(--text-3);
+}
+.divider::before,.divider::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line);
+}
+.divider span{
+  font:600 9.5px/1 var(--font-mono);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+
+/* google (secondary) */
+#google-signin-btn{
+  position:absolute!important;
+  width:1px!important;height:1px!important;
+  overflow:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+
+.btn-google{
+  width:100%;
+  height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border:1px solid var(--line);
+  border-radius:var(--r-sm);
+  background:var(--panel-2);
+  color:var(--text-0);
+  font:600 13px/1 var(--font-body);
+  cursor:pointer;
+  transition:border-color var(--t-fast) var(--ease),
+             background var(--t-fast) var(--ease),
+             transform var(--t-fast) var(--ease);
+}
+.btn-google:hover{border-color:var(--line-strong);background:#141a1c;transform:translateY(-1px)}
+.btn-google:active{transform:translateY(0)}
+.btn-google:disabled{opacity:.6;cursor:wait;transform:none}
+.btn-google.is-processing{opacity:.75;cursor:wait}
+
+.google-mark{
+  width:18px;height:18px;border-radius:50%;
+  display:grid;place-items:center;
+  background:#fff;color:#4285f4;
+  font:700 12px/1 Arial,sans-serif;
+  flex:none;
+}
+
+/* tertiary */
+.btn-tertiary{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  height:42px;
+  margin-top:var(--sp-3);
+  border:1px solid transparent;
+  border-radius:var(--r-sm);
+  background:transparent;
+  color:var(--text-1);
+  text-decoration:none;
+  font:500 12.5px/1 var(--font-body);
+  transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
+}
+.btn-tertiary:hover{color:#bfe3cd;background:rgba(44,144,89,.06)}
+.btn-tertiary .arrow{opacity:.5;transition:transform var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease)}
+.btn-tertiary:hover .arrow{opacity:1;transform:translateX(2px)}
+
+/* security note */
+.os-security{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin-top:var(--sp-6);
+  padding-top:var(--sp-5);
+  border-top:1px solid var(--line-soft);
+  color:var(--text-3);
+  font-size:11px;
+  line-height:1.5;
+}
+.os-security svg{
+  flex:none;
+  width:13px;height:13px;
+  margin-top:1px;
+  color:var(--text-2);
+}
+.os-security strong{color:var(--text-1);font-weight:500}
+
+/* lockout */
+#lockout-view{display:none}
+#lockout-view[data-active="true"]{display:block}
+
+.lockout{
+  text-align:center;
+  padding:8px 0 0;
+}
+.lockout-icon{
+  width:44px;height:44px;
+  margin:0 auto var(--sp-4);
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(224,133,133,.3);
+  background:rgba(224,133,133,.08);
+  color:#e08585;
+}
+.lockout-title{
+  margin:0 0 var(--sp-2);
+  font:600 21px/1.2 var(--font-display);
+  color:var(--text-0);
+}
+.lockout-msg{
+  margin:0 0 var(--sp-6);
+  color:var(--text-2);
+  font-size:12.5px;
+  line-height:1.6;
+}
+.lockout-back{
+  background:none;border:none;cursor:pointer;
+  color:#bfe3cd;
+  font:500 12px/1 var(--font-body);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+.os-footer{
+  margin-top:var(--sp-6);
+  color:var(--text-3);
+  font-size:10.5px;
+  text-align:center;
+}
+.os-footer strong{color:var(--text-2);font-weight:500}
+
+/* ---------------------------------------------------------
+   Responsive
+   --------------------------------------------------------- */
+
+@media(max-width:980px){
+  .os-shell{
+    grid-template-columns:1fr;
+    grid-template-rows:200px auto;
+    max-width:480px;
+    height:auto;
+    min-height:0;
+  }
+  .os-left{height:200px;min-height:200px}
+  .os-hero-foot{display:none}
+  .os-emblem-fallback-glyph{font-size:104px}
+  .os-emblem-fallback::before{width:220px;height:220px}
+  .os-right{
+    min-height:0;
+    padding:28px 28px 36px;
+  }
+}
+
+@media(max-width:560px){
+  .os-page{padding:10px}
+  .os-shell{
+    grid-template-rows:160px auto;
+    border-radius:var(--r-lg);
+  }
+  .os-left{height:160px;min-height:160px}
+  .os-brand{top:16px;left:18px}
+  .os-brand-mark{width:30px;height:30px}
+  .os-emblem-fallback-glyph{font-size:80px}
+  .os-emblem-fallback::before{width:170px;height:170px}
+  .os-right{padding:24px 18px 32px}
+  .os-title{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<div class="os-page">
+  <div class="os-shell">
+
+    <section class="os-left" aria-hidden="true">
+      <canvas id="os-hero-canvas" class="os-hero-canvas"></canvas>
+      <div class="os-emblem-fallback" id="os-emblem-fallback"><span class="os-emblem-fallback-glyph">S</span></div>
+      <div class="os-hero-grade"></div>
+      <div class="os-hero-tone"></div>
+      <div class="os-hero-grain"></div>
+
+      <div class="os-brand">
+        <span class="os-brand-mark">S</span>
+        <div>
+          <p class="os-brand-name">Osyntha Holdings</p>
+          <p class="os-brand-tag">Secure financial infrastructure</p>
+        </div>
+      </div>
+
+      <div class="os-hero-foot">
+        <span class="dot"></span>
+        <p>Verified transaction infrastructure, built for institutional scale</p>
+      </div>
+    </section>
+
+    <section class="os-right">
+      <div class="os-topbar">
+        <div class="os-status"><span class="dot"></span>Protected</div>
+        <button class="os-lang" type="button" aria-label="Change language, currently English">
+          <span>EN</span>
+          <svg viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="os-card">
+        <h1 class="os-title">Welcome back</h1>
+        <p class="os-subtitle">Sign in to your <strong>Osyntha Ledger</strong> account</p>
+
+        <div id="login-view">
+          <div id="login-error" role="alert"></div>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="email-input">Email address</label>
+              <div class="input-wrap">
+                <svg class="input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5C3 4.67 3.67 4 4.5 4h11c.83 0 1.5.67 1.5 1.5v9c0 .83-.67 1.5-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5v-9Z" stroke="currentColor" stroke-width="1.3"/><path d="M4 5.5l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <input type="email" id="email-input" class="form-input"
+                       placeholder="you@example.com" autocomplete="username" required>
+                <span class="input-state" aria-hidden="true"></span>
+              </div>
+              <p class="field-hint" id="email-hint">Use your business email address</p>
+            </div>
+
+            <div class="field">
+              <label for="password-input">Password</label>
+              <div class="input-wrap" id="password-wrap">
+                <svg class="input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4.5" y="8.5" width="11" height="8" rx="1.6" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <input type="password" id="password-input" class="form-input"
+                       placeholder="Enter your password" autocomplete="current-password" required>
+                <button type="button" class="input-toggle" id="password-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+              </div>
+              <div class="password-meter"><span id="password-meter-fill"></span></div>
+              <p class="field-caps" id="caps-warning">Caps Lock is on</p>
+            </div>
+
+            <div class="field-actions">
+              <a class="link-quiet" href="signup.html">Need an account? Create one</a>
+            </div>
+
+            <button type="submit" class="btn-primary" id="login-submit-btn">
+              <span class="btn-label">Sign in</span>
+            </button>
+          </form>
+
+          <div class="divider"><span>Or</span></div>
+
+          <div id="google-signin-btn" aria-hidden="true"></div>
+          <button id="google-fallback-btn" class="btn-google" type="button">
+            <span class="google-mark">G</span>
+            <span class="google-label">Continue with Google</span>
+          </button>
+
+          <a class="btn-tertiary" href="signup.html">Create an account <span class="arrow" aria-hidden="true">→</span></a>
+
+          <div class="os-security">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5l6 2.2v4.6c0 4-2.6 7-6 8.2-3.4-1.2-6-4.2-6-8.2V4.7l6-2.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 10l1.8 1.8L12.8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><strong>Secure authentication</strong> by Osyntha Ledger. Your session is encrypted and continuously monitored.</span>
+          </div>
+        </div>
+
+        <div id="lockout-view">
+          <div class="lockout">
+            <div class="lockout-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="4.5" y="8.5" width="11" height="8" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div class="lockout-title">Login temporarily blocked</div>
+            <div class="lockout-msg" id="lockout-msg-dynamic">Too many attempts. Please try again later.</div>
+            <button class="lockout-back" onclick="backToLogin()">← Back to sign in</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="os-footer">© 2025 <strong>Osyntha Holdings</strong>. All rights reserved.</p>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+        onerror="document.body.classList.add('os-no-webgl')"></script>
+<script src="hero-scene.js"></script>
+
+<script>
+  // Branded Google button: the preserved Auth.handleGoogleCredential callback
+  // receives the Google credential. In local file:// testing, Google may refuse
+  // authentication because OAuth origins must be allow-listed by Google.
+  window.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('google-fallback-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', function () {
+      const label = btn.querySelector('.google-label');
+      if (window.google && google.accounts && google.accounts.id) {
+        btn.disabled = true;
+        if (label) label.textContent = 'Opening Google…';
+
+        try {
+          google.accounts.id.prompt(function () {
+            btn.disabled = false;
+            if (label) label.textContent = 'Continue with Google';
+          });
+        } catch (err) {
+          btn.disabled = false;
+          if (label) label.textContent = 'Continue with Google';
+          console.error('Google Sign-In prompt failed:', err);
+        }
+      } else {
+        btn.disabled = true;
+        if (label) label.textContent = 'Google is loading…';
+        setTimeout(function () {
+          btn.disabled = false;
+          if (label) label.textContent = 'Continue with Google';
+        }, 1200);
+      }
+    });
+  });
+</script>
+
+<script src="auth.js"></script>
+<script>
+  const GOOGLE_CLIENT_ID = '721042560280-gleempuj0b8ncldeqktdo27elgoei6n9.apps.googleusercontent.com';
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    // If a valid session already exists (e.g. refresh cookie still good),
+    // skip straight to the dashboard instead of showing the form.
+    const user = await Auth.checkSession();
+    if (user) {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    document.getElementById('login-form').addEventListener('submit', handleLoginSubmit);
+
+    // Google Sign-In init
+    initGoogleSignIn();
+  });
+
+  function initGoogleSignIn() {
+    if (typeof google === 'undefined' || !google.accounts) {
+      // Google script hasn't loaded yet (slow network) — retry shortly.
+      setTimeout(initGoogleSignIn, 300);
+      return;
+    }
+
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential,
+    });
+
+    google.accounts.id.renderButton(
+      document.getElementById('google-signin-btn'),
+      { theme: 'outline', size: 'large', width: 1, text: 'signin_with' }
+    );
+  }
+
+  async function handleGoogleCredential(response) {
+    setSubmitting(true);
+    const result = await Auth.loginWithGoogle(response.credential);
+    setSubmitting(false);
+
+    if (result.ok) {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    showError('login-error', result.error);
+  }
+
+  async function handleLoginSubmit(event) {
+    event.preventDefault();
+
+    const email = document.getElementById('email-input').value.trim();
+    const password = document.getElementById('password-input').value;
+
+    if (!email || !password) {
+      showError('login-error', 'Email and password are required.');
+      return;
+    }
+
+    setSubmitting(true);
+    const result = await Auth.login(email, password);
+    setSubmitting(false);
+
+    if (result.ok) {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    if (result.status === 423 || result.status === 429) {
+      showLockout(result.error);
+      return;
+    }
+
+    // 401 invalid credentials, 400 validation errors, network failure (0),
+    // 403 deactivated account, 5xx server errors all land here with a
+    // real message from Auth's error mapping — never swallowed.
+    showError('login-error', result.error);
+  }
+
+  function showLockout(message) {
+    document.getElementById('login-view').style.display = 'none';
+    document.getElementById('lockout-view').setAttribute('data-active', 'true');
+    document.getElementById('lockout-msg-dynamic').textContent = message;
+  }
+
+  function backToLogin() {
+    document.getElementById('lockout-view').removeAttribute('data-active');
+    document.getElementById('login-view').style.display = 'block';
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 4000);
+  }
+
+  function setSubmitting(isSubmitting) {
+    const btn = document.getElementById('login-submit-btn');
+    const label = btn.querySelector('.btn-label');
+    btn.disabled = isSubmitting;
+    label.textContent = isSubmitting ? 'Signing in…' : 'Sign in';
+  }
+</script>
+
+<script>
+  // Presentation layer: validation states, password meter, caps lock,
+  // show/hide toggle. Auth methods above remain the source of truth.
+  window.addEventListener('DOMContentLoaded', function () {
+    const email = document.getElementById('email-input');
+    const password = document.getElementById('password-input');
+    const passwordToggle = document.getElementById('password-toggle');
+    const meter = document.getElementById('password-meter-fill');
+    const caps = document.getElementById('caps-warning');
+    const emailHint = document.getElementById('email-hint');
+
+    function validEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+    }
+
+    function setEmailState() {
+      if (!email || !emailHint) return;
+      const v = email.value.trim();
+      email.parentElement.classList.remove('is-good', 'is-bad');
+      emailHint.classList.remove('is-good', 'is-bad');
+
+      if (!v) {
+        emailHint.textContent = 'Use your business email address';
+        return;
+      }
+      if (validEmail(v)) {
+        email.parentElement.classList.add('is-good');
+        emailHint.classList.add('is-good');
+        emailHint.textContent = 'Email format looks good';
+      } else {
+        email.parentElement.classList.add('is-bad');
+        emailHint.classList.add('is-bad');
+        emailHint.textContent = 'Please enter a valid email address';
+      }
+    }
+
+    function updatePasswordMeter() {
+      if (!password || !meter) return;
+      const v = password.value || '';
+      let score = 0;
+      if (v.length >= 8) score += 25;
+      if (v.length >= 12) score += 20;
+      if (/[A-Z]/.test(v)) score += 15;
+      if (/[a-z]/.test(v)) score += 15;
+      if (/[0-9]/.test(v)) score += 15;
+      if (/[^A-Za-z0-9]/.test(v)) score += 10;
+      meter.style.width = Math.min(score, 100) + '%';
+    }
+
+    function updateCaps(e) {
+      if (!caps || !e.getModifierState) return;
+      caps.classList.toggle('on', e.getModifierState('CapsLock'));
+    }
+
+    if (email) {
+      email.addEventListener('input', setEmailState);
+      email.addEventListener('blur', setEmailState);
+    }
+
+    if (password) {
+      password.addEventListener('input', updatePasswordMeter);
+      password.addEventListener('keydown', updateCaps);
+      password.addEventListener('keyup', updateCaps);
+      password.addEventListener('blur', function () {
+        if (caps) caps.classList.remove('on');
+      });
+    }
+
+    if (passwordToggle && password) {
+      passwordToggle.addEventListener('click', function () {
+        const revealing = password.type === 'password';
+        password.type = revealing ? 'text' : 'password';
+        passwordToggle.setAttribute('aria-pressed', revealing ? 'true' : 'false');
+        passwordToggle.setAttribute('aria-label', revealing ? 'Hide password' : 'Show password');
+        passwordToggle.textContent = revealing ? 'Hide' : 'Show';
+        password.focus();
+      });
+    }
+
+    const googleBtn = document.getElementById('google-fallback-btn');
+    if (googleBtn) {
+      googleBtn.addEventListener('click', function () {
+        googleBtn.classList.add('is-processing');
+        setTimeout(function () {
+          googleBtn.classList.remove('is-processing');
+        }, 1800);
+      }, true);
+    }
+  });
+</script>
+
+</body>
+</html>
